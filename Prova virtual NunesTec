@@ -1,0 +1,525 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NunesTec - Avaliação Corporativa</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+:root{
+--primary:#d7192d;
+--dark:#4f4f4f;
+--light:#f4f6fa;
+}
+
+body{
+background:var(--light);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+overflow:hidden;
+}
+
+.watermark{
+position:fixed;
+font-size:180px;
+font-weight:900;
+color:rgba(0,0,0,.03);
+transform:rotate(-30deg);
+pointer-events:none;
+z-index:-1;
+}
+
+.card{
+background:#fff;
+width:100%;
+max-width:950px;
+padding:40px;
+border-radius:20px;
+box-shadow:0 15px 40px rgba(0,0,0,.1);
+animation:fade .4s ease;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(20px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.logo{
+text-align:center;
+margin-bottom:20px;
+}
+
+.logo img{
+max-width:250px;
+}
+
+h1{
+text-align:center;
+color:var(--primary);
+margin-bottom:10px;
+}
+
+.sub{
+text-align:center;
+color:#666;
+margin-bottom:25px;
+}
+
+input{
+width:100%;
+padding:15px;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:16px;
+}
+
+.btn{
+width:100%;
+padding:16px;
+background:var(--primary);
+border:none;
+color:white;
+font-size:18px;
+font-weight:bold;
+border-radius:10px;
+cursor:pointer;
+margin-top:20px;
+}
+
+.btn:hover{
+opacity:.9;
+}
+
+#quiz,
+#resultado{
+display:none;
+}
+
+.timer{
+font-size:42px;
+font-weight:bold;
+text-align:center;
+color:var(--primary);
+}
+
+.progress{
+width:100%;
+height:12px;
+background:#ddd;
+border-radius:30px;
+overflow:hidden;
+margin-top:10px;
+margin-bottom:25px;
+}
+
+.bar{
+height:100%;
+width:100%;
+background:var(--primary);
+transition:1s linear;
+}
+
+.badge{
+display:inline-block;
+background:var(--primary);
+color:white;
+padding:8px 15px;
+border-radius:30px;
+margin-bottom:15px;
+}
+
+.question{
+display:none;
+}
+
+.question.active{
+display:block;
+animation:fade .4s ease;
+}
+
+.option{
+width:100%;
+padding:15px;
+margin-top:12px;
+background:white;
+border:2px solid #ddd;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+transition:.3s;
+}
+
+.option:hover{
+border-color:var(--primary);
+}
+
+.aprovado{
+color:#0f9d58;
+font-size:26px;
+font-weight:bold;
+}
+
+.reprovado{
+color:#d93025;
+font-size:26px;
+font-weight:bold;
+}
+
+</style>
+</head>
+<body>
+
+<div class="watermark">
+NUNESTEC
+</div>
+
+<div class="card" id="inicio">
+
+<div class="logo">
+<img src="logo.png" alt="NunesTec">
+</div>
+
+<h1>AVALIAÇÃO TÉCNICA CORPORATIVA</h1>
+
+<p class="sub">
+NunesTec Navegação & Comunicação
+</p>
+
+<input id="nome" placeholder="Nome do colaborador">
+
+<button class="btn" onclick="iniciarProva()">
+INICIAR AVALIAÇÃO
+</button>
+
+</div>
+
+<div class="card" id="quiz">
+
+<div class="timer" id="timer">15</div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div id="perguntasContainer"></div>
+
+</div>
+
+<div class="card" id="resultado">
+
+<h1>AVALIAÇÃO FINALIZADA</h1>
+
+<br>
+
+<h2 id="nomeFinal"></h2>
+
+<br>
+
+<h1 id="notaFinal"></h1>
+
+<br>
+
+<h2 id="statusFinal"></h2>
+
+<br>
+
+<p id="estatisticas"></p>
+
+<br>
+
+<button class="btn" onclick="window.print()">
+IMPRIMIR RESULTADO
+</button>
+
+</div>
+
+<script>
+
+const perguntas = [
+
+{
+pergunta:"Qual o principal objetivo da comunicação embarcada?",
+opcoes:["Comunicação operacional","Controle financeiro","Marketing"],
+correta:0
+},
+
+{
+pergunta:"O que significa segurança operacional?",
+opcoes:["Prevenção de riscos","Publicidade","Controle de vendas"],
+correta:0
+},
+
+{
+pergunta:"Qual equipamento é essencial para comunicação marítima?",
+opcoes:["Rádio VHF","Scanner","Impressora"],
+correta:0
+},
+
+{
+pergunta:"O GPS é utilizado para?",
+opcoes:["Localização","Impressão","Marketing"],
+correta:0
+},
+
+{
+pergunta:"Qual é a prioridade máxima em uma embarcação?",
+opcoes:["Segurança","Lucro","Publicidade"],
+correta:0
+},
+
+{
+pergunta:"Uma falha na comunicação pode causar?",
+opcoes:["Acidentes","Economia","Mais produtividade"],
+correta:0
+},
+
+{
+pergunta:"O rádio VHF serve para?",
+opcoes:["Comunicação marítima","Controle financeiro","RH"],
+correta:0
+},
+
+{
+pergunta:"A prevenção reduz?",
+opcoes:["Acidentes","Receita","Comunicação"],
+correta:0
+},
+
+{
+pergunta:"O uso correto dos equipamentos garante?",
+opcoes:["Maior segurança","Mais riscos","Mais falhas"],
+correta:0
+},
+
+{
+pergunta:"Um protocolo de comunicação serve para?",
+opcoes:["Padronizar informações","Aumentar custos","Controlar salários"],
+correta:0
+},
+
+{
+pergunta:"Qual destes é um equipamento de navegação?",
+opcoes:["GPS","Micro-ondas","Scanner"],
+correta:0
+},
+
+{
+pergunta:"Uma equipe eficiente depende de?",
+opcoes:["Boa comunicação","Desorganização","Improvisação"],
+correta:0
+},
+
+{
+pergunta:"O treinamento operacional existe para?",
+opcoes:["Capacitar colaboradores","Gerar multas","Reduzir segurança"],
+correta:0
+},
+
+{
+pergunta:"A comunicação eficiente aumenta?",
+opcoes:["Produtividade","Falhas","Riscos"],
+correta:0
+},
+
+{
+pergunta:"A NunesTec atua principalmente em?",
+opcoes:["Navegação e Comunicação","Construção Civil","Agronegócio"],
+correta:0
+}
+
+];
+
+let atual = 0;
+let pontos = 0;
+let tempo = 15;
+let intervalo;
+let respondeu = false;
+
+function iniciarProva(){
+
+const nome = document.getElementById("nome").value.trim();
+
+if(nome === ""){
+alert("Digite seu nome.");
+return;
+}
+
+document.getElementById("inicio").style.display="none";
+document.getElementById("quiz").style.display="block";
+
+gerarPerguntas();
+
+try{
+document.documentElement.requestFullscreen();
+}catch(e){}
+
+iniciarTempo();
+
+}
+
+function gerarPerguntas(){
+
+let html = "";
+
+perguntas.forEach((q,index)=>{
+
+html += `
+<div class="question ${index===0?'active':''}">
+<div class="badge">Questão ${index+1} de ${perguntas.length}</div>
+<h2>${q.pergunta}</h2>
+<br>
+`;
+
+q.opcoes.forEach((op,i)=>{
+
+html += `
+<button class="option"
+onclick="responder(${i===q.correta})">
+${op}
+</button>
+`;
+
+});
+
+html += "</div>";
+
+});
+
+document.getElementById("perguntasContainer").innerHTML = html;
+
+}
+
+function iniciarTempo(){
+
+respondeu = false;
+
+tempo = 15;
+
+clearInterval(intervalo);
+
+intervalo = setInterval(()=>{
+
+document.getElementById("timer").innerHTML = tempo;
+
+document.getElementById("bar").style.width =
+(tempo/15)*100 + "%";
+
+tempo--;
+
+if(tempo < 0){
+
+clearInterval(intervalo);
+
+proximaPergunta();
+
+}
+
+},1000);
+
+}
+
+function responder(acertou){
+
+if(respondeu) return;
+
+respondeu = true;
+
+if(acertou){
+pontos++;
+}
+
+setTimeout(()=>{
+proximaPergunta();
+},500);
+
+}
+
+function proximaPergunta(){
+
+const telas =
+document.querySelectorAll(".question");
+
+telas[atual].classList.remove("active");
+
+atual++;
+
+if(atual >= perguntas.length){
+
+finalizar();
+
+return;
+
+}
+
+telas[atual].classList.add("active");
+
+iniciarTempo();
+
+}
+
+function finalizar(){
+
+clearInterval(intervalo);
+
+document.getElementById("quiz").style.display="none";
+document.getElementById("resultado").style.display="block";
+
+const nome =
+document.getElementById("nome").value;
+
+const nota =
+((pontos/perguntas.length)*10).toFixed(1);
+
+const porcentagem =
+((pontos/perguntas.length)*100).toFixed(0);
+
+document.getElementById("nomeFinal").innerHTML =
+nome;
+
+document.getElementById("notaFinal").innerHTML =
+nota + " / 10";
+
+document.getElementById("estatisticas").innerHTML =
+`Acertos: ${pontos} de ${perguntas.length} (${porcentagem}%)`;
+
+if(nota >= 7){
+
+document.getElementById("statusFinal").innerHTML =
+"<span class='aprovado'>APROVADO</span>";
+
+}else{
+
+document.getElementById("statusFinal").innerHTML =
+"<span class='reprovado'>REPROVADO</span>";
+
+}
+
+}
+
+document.addEventListener("contextmenu",e=>{
+e.preventDefault();
+});
+
+</script>
+
+</body>
+</html>
+```
